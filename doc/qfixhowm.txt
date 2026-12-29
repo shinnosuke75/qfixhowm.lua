@@ -1,0 +1,91 @@
+*qfixhowm.txt*  Pure Lua howm memo, schedule & action-lock plugin for Neovim
+
+==============================================================================
+CONTENTS                                                   *qfixhowm-contents*
+
+  1. Introduction ................................. |qfixhowm-intro|
+  2. Setup & Configuration ........................ |qfixhowm-setup|
+  3. Commands ..................................... |qfixhowm-commands|
+  4. Keymaps ...................................... |qfixhowm-keymaps|
+  5. Reminder & Action Lock Syntax ................ |qfixhowm-syntax|
+
+==============================================================================
+1. INTRODUCTION                                               *qfixhowm-intro*
+
+qfixhowm.nvim is a modern pure-Lua rewrite of fuenor/qfixhowm built for
+Neovim 0.10+. It replaces legacy VimScript file I/O, grep wrappers, and
+quickfix hacks with `vim.uv`, `vim.fs`, `vim.system` (ripgrep), and native
+Neovim floating/split windows while preserving classic howm workflows.
+
+==============================================================================
+2. SETUP & CONFIGURATION                                      *qfixhowm-setup*
+
+Call `require("qfixhowm").setup(opts)` in your Neovim configuration: >lua
+
+  require("qfixhowm").setup({
+    howm_dir = "~/howm",
+    filename_format = "%Y/%m/%Y-%m-%d-%H%M%S.howm",
+    diary_format = "%Y/%m/%Y-%m-%d.howm",
+    keymap_prefix = "g,",
+    schedule_days = 30,
+    use_ripgrep = true,
+  })
+<
+Legacy globals (`g:howm_dir`, `g:QFixHowm_Key`, `g:QFixHowm_ShowSchedule`,
+`g:QFixHowm_UserSwActionLock`) are read automatically if present.
+
+==============================================================================
+3. COMMANDS                                                *qfixhowm-commands*
+
+:QFixHowm {subcommand} [args]                                      *:QFixHowm*
+  Subcommands:
+    menu          Open the howm dashboard menu
+    new [title]   Create a new timestamped memo
+    diary [date]  Open today's diary (or YYYY-MM-DD)
+    list          List all memos sorted by modification time
+    mru           List recently opened memos
+    random        Shuffle memos (random walk)
+    grep [query]  Search across all memos via ripgrep or Lua fallback
+    search [q]    Search memo entry titles
+    schedule [!]  Show upcoming schedules (`@` and `!`)
+    todo [!]      Show priority-sorted TODOs (`!`, `+`, `-`, `~`)
+    calendar      Open interactive floating monthly calendar
+    action_lock   Trigger context-aware action lock on current line
+    insert_date   Insert `[YYYY-MM-DD]`
+    insert_time   Insert `[YYYY-MM-DD HH:MM]`
+
+==============================================================================
+4. KEYMAPS                                                  *qfixhowm-keymaps*
+
+With default `keymap_prefix = "g,"`:
+
+  g,c     Create new memo
+  g,,     Open today's diary
+  g,m     Open howm menu
+  g,l     List all entries
+  g,u     Open MRU list
+  g,r     Random walk
+  g,g     Grep search
+  g,s     Search titles
+  g,y     Show schedule list (`g,ry` to force refresh)
+  g,t     Show TODO list (`g,rt` to force refresh)
+  g,q     Open monthly calendar
+  g,d     Insert `[YYYY-MM-DD]`
+  g,T     Insert `[YYYY-MM-DD HH:MM]`
+  <CR>    (in howm_memo) Trigger Action Lock or follow link
+
+==============================================================================
+5. REMINDER & ACTION LOCK SYNTAX                             *qfixhowm-syntax*
+
+  [YYYY-MM-DD]@   Schedule (予定)
+  [YYYY-MM-DD]!   Deadline (締切 — floats urgently as deadline nears)
+  [YYYY-MM-DD]+   TODO (徐々に浮上)
+  [YYYY-MM-DD]-   Reminder (徐々に沈む)
+  [YYYY-MM-DD]~   Defer (周期的に浮き沈み)
+  [YYYY-MM-DD].   Finished (完了)
+  {_}             Timestamp stamp action lock -> [YYYY-MM-DD HH:MM]
+  [ ]             Checkbox cycle -> [.] -> [X] -> [-] -> [ ]
+  >>> keyword     Goto link (jumps to <<< keyword or searches memos)
+  <<< keyword     Come-from link (lists backlinks on <CR>)
+
+vim:tw=78:ts=8:ft=help:norl:
